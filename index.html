@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+  <meta name="description" content="Créez et imprimez des étiquettes sur planches A4 autocollantes, directement dans le navigateur.">
+  <title>Fast Label Print</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/label.css">
+  <link rel="stylesheet" href="css/print.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1 class="brand"><img src="favicon.svg" alt=""> Fast Label Print</h1>
+    <span class="tagline">Étiquettes sur planches A4 autocollantes · tout reste dans votre navigateur</span>
+    <div class="topbar-actions">
+      <button type="button" class="btn btn-sm" id="btn-export" title="Enregistrer la planche et la liste dans un fichier">Exporter</button>
+      <label class="btn btn-sm" title="Recharger un projet exporté">
+        Importer
+        <input type="file" id="input-import" accept=".json,application/json" class="visually-hidden">
+      </label>
+    </div>
+  </header>
+
+  <main class="app">
+    <aside class="sidebar" aria-label="Configuration">
+      <details class="panel" open>
+        <summary><span class="step">1</span><span class="panel-title">Planche</span><span class="panel-hint" id="sheet-hint"></span></summary>
+        <div class="panel-body" id="sheet-panel"></div>
+      </details>
+
+      <details class="panel" open>
+        <summary><span class="step">2</span><span class="panel-title">Modèle</span><span class="panel-hint" id="template-hint"></span></summary>
+        <div class="panel-body" id="gallery-panel"></div>
+      </details>
+
+      <details class="panel" open>
+        <summary><span class="step">3</span><span class="panel-title">Contenu</span></summary>
+        <div class="panel-body" id="form-panel"></div>
+      </details>
+
+      <details class="panel" open>
+        <summary><span class="step">4</span><span class="panel-title">Liste à imprimer</span><span class="panel-hint" id="list-hint"></span></summary>
+        <div class="panel-body" id="list-panel"></div>
+      </details>
+    </aside>
+
+    <section class="preview-area" aria-label="Aperçu">
+      <div class="preview-toolbar">
+        <span class="summary" id="summary"></span>
+        <span class="toolbar-spacer"></span>
+        <label class="visually-hidden" for="zoom">Zoom</label>
+        <select id="zoom" class="zoom-select">
+          <option value="fit">Ajuster à la largeur</option>
+          <option value="0.5">50 %</option>
+          <option value="0.75">75 %</option>
+          <option value="1">100 %</option>
+        </select>
+        <button type="button" class="btn" id="btn-test">Page de test</button>
+        <button type="button" class="btn btn-primary" id="btn-print">Imprimer</button>
+      </div>
+      <div class="preview-scroll" id="preview-scroll">
+        <div class="pages" id="pages"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="test-root"></div>
+
+  <dialog id="print-dialog">
+    <form method="dialog">
+      <div class="dialog-body">
+        <h2>Avant d’imprimer</h2>
+        <p>Dans la fenêtre d’impression du navigateur, vérifiez ces réglages pour que les étiquettes tombent pile sur la planche :</p>
+        <ul>
+          <li><strong>Échelle : 100 %</strong> (ou « Taille réelle »), surtout pas « Ajuster à la page ».</li>
+          <li><strong>Marges : aucune</strong> (ou « Minimum » si « Aucune » n’existe pas).</li>
+          <li><strong>En-têtes et pieds de page : désactivés.</strong></li>
+          <li>Format papier <strong>A4</strong>, orientation <strong>portrait</strong>.</li>
+        </ul>
+        <p class="muted">Première fois avec cette imprimante ? Imprimez la page de test sur une feuille normale et ajustez la calibration dans « Planche ».</p>
+        <label class="field-check"><input type="checkbox" id="print-skip-help"> Ne plus afficher ce rappel</label>
+      </div>
+      <div class="dialog-actions">
+        <button type="submit" class="btn" value="cancel">Annuler</button>
+        <button type="submit" class="btn btn-primary" value="print">Imprimer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="csv-dialog">
+    <form method="dialog">
+      <div class="dialog-body">
+        <h2>Importer une liste (CSV)</h2>
+        <p class="muted">Première ligne = en-têtes. Les colonnes sont reconnues par le nom des champs (ex. « Nom », « Code postal »). Une colonne « Quantité » est optionnelle. Séparateurs acceptés : point-virgule, virgule ou tabulation (copier-coller depuis un tableur).</p>
+        <label class="field"><span>Modèle des étiquettes</span><select id="csv-template"></select></label>
+        <div class="btn-row">
+          <label class="btn btn-sm">Choisir un fichier…<input type="file" id="csv-file" accept=".csv,.tsv,.txt,text/csv,text/plain" class="visually-hidden"></label>
+          <button type="button" class="btn btn-sm" id="csv-sample">Télécharger un CSV modèle</button>
+        </div>
+        <label class="field"><span>… ou collez les données ici</span><textarea id="csv-text" rows="7" spellcheck="false"></textarea></label>
+        <div class="csv-report" id="csv-report"></div>
+        <label class="field-check"><input type="checkbox" id="csv-replace"> Remplacer la liste actuelle</label>
+      </div>
+      <div class="dialog-actions">
+        <button type="submit" class="btn" value="cancel">Annuler</button>
+        <button type="submit" class="btn btn-primary" value="import" id="csv-import">Importer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

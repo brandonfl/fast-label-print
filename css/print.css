@@ -1,0 +1,84 @@
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    display: block !important;
+    width: 210mm;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+
+  .topbar,
+  .sidebar,
+  .preview-toolbar,
+  .page-caption,
+  .pages-warning,
+  .fit-sandbox,
+  .toast,
+  dialog {
+    display: none !important;
+  }
+
+  .app,
+  .preview-area,
+  .preview-scroll,
+  .pages {
+    display: block !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    border: 0 !important;
+  }
+
+  .page-frame {
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .page-frame > .page {
+    position: relative !important;
+    transform: none !important;
+  }
+
+  .page {
+    break-inside: avoid;
+  }
+
+  .page-frame + .page-frame > .page {
+    break-before: page;
+  }
+
+  .page-frame--screen-only {
+    display: none !important;
+  }
+
+  .cell {
+    background: none !important;
+    box-shadow: none !important;
+  }
+
+  .cell--ghost {
+    display: none !important;
+  }
+
+  .lbl--overflow {
+    outline: none !important;
+  }
+
+  body.print-test .app {
+    display: none !important;
+  }
+
+  body.print-test #test-root {
+    display: block !important;
+  }
+}
